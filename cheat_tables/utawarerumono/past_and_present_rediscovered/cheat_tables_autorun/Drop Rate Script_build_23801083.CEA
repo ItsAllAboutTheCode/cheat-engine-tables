@@ -1,0 +1,249 @@
+{ Game   : Utawarerumono Past and Present Rediscovered
+  Version: 
+  Date   : 2026-07-01
+  Author : SandwichSage
+
+  This forces drops of all items with a drop rate greater than 0%
+}
+
+[ENABLE]
+
+aobscanmodule(aob_drop_all_items,GameAssembly.dll,0F 2F C6 0F 83 68 02 00 00) // should be unique
+alloc(newmem,$1000,aob_drop_all_items)
+
+label(code)
+label(return)
+
+alloc(zero_val, 8)
+alloc(one_percent_val, 8)
+
+zero_val:
+dd (float)0.0
+
+one_percent_val:
+dd (float)0.01
+
+registersymbol(zero_val)
+registersymbol(one_percent_val)
+
+/* The following is the original code along with the memory of the logic
+   That push the ITEM_ID to drop into the `r9` register and then invokes a method to force that item to drop
+
+   Utawarerumono Past and Present Rediscovered has up to 6 item slot, which contains a floating point value[0.0, 1.0)
+   which determines whether that item can drop. If the item drop rate is set to 0, it can never drop
+*/
+label(first_item)
+label(second_item)
+label(third_item)
+label(fourth_item)
+label(fifth_item)
+label(sixth_item)
+
+first_item:
+  xorps xmm2, xmm2 // Use xmm2 to accumulate item rate percentages for all items
+  movss xmm0,[rdi+000000C8]
+  addss xmm2, xmm0 // Add item #1 drop rate percentage
+  comiss xmm0, [zero_val]
+  je second_item // Jump to the next item label if % to drop is 0
+  movups xmm0,[rbx]
+  mov r9,[rdi+000000C0]
+  xor esi,esi
+  movups xmm1,[rbx+10]
+  mov r8,[rbx+08]
+  lea rax,[rsp+50]
+  movaps [rsp+50],xmm0
+  mov rdx,rdi
+  movups xmm0,[rbx+20]
+  mov rcx,rbx
+  mov [rsp+28],rsi
+  movaps [rsp+60],xmm1
+  movups xmm1,[rbx+30]
+  mov [rsp+20],rax
+  movaps [rsp+70],xmm0
+  movaps [rbp-80],xmm1
+  call GameAssembly.dll+AE7A10
+
+
+second_item:
+  movss xmm0,[rdi+000000D8]
+  addss xmm2, xmm0
+  comiss xmm0, [zero_val]
+  je third_item
+  movups xmm0,[rbx]
+  mov r9,[rdi+000000D0]
+  xor esi,esi
+  movups xmm1,[rbx+10]
+  mov r8,[rbx+10]
+  lea rax,[rsp+50]
+  movaps [rsp+50],xmm0
+  mov rdx,rdi
+  movups xmm0,[rbx+20]
+  mov rcx,rbx
+  mov [rsp+28],rsi
+  movaps [rsp+60],xmm1
+  movups xmm1,[rbx+30]
+  mov [rsp+20],rax
+  movaps [rsp+70],xmm0
+  movaps [rbp-80],xmm1
+  call GameAssembly.dll+AE7A10
+  mov [rsp+40],esi
+
+third_item:
+  movss xmm0,[rdi+000000E8]
+  addss xmm2, xmm0
+  comiss xmm0, [zero_val]
+  je fourth_item
+  movups xmm0,[rbx]
+  mov r9,[rdi+000000E0]
+  xor esi,esi
+  movups xmm1,[rbx+10]
+  mov r8,[rbx+18]
+  lea rax,[rsp+50]
+  movaps [rsp+50],xmm0
+  mov rdx,rdi
+  movups xmm0,[rbx+20]
+  mov rcx,rbx
+  mov [rsp+28],rsi
+  movaps [rsp+60],xmm1
+  movups xmm1,[rbx+30]
+  mov [rsp+20],rax
+  movaps [rsp+70],xmm0
+  movaps [rbp-80],xmm1
+  call GameAssembly.dll+AE7B20
+
+fourth_item:
+  movss xmm0,[rdi+000000F8]
+  addss xmm2, xmm0
+  comiss xmm0, [zero_val]
+  je fifth_item
+  movups xmm0,[rbx]
+  mov r9,[rdi+000000F0]
+  xor esi,esi
+  movups xmm1,[rbx+10]
+  mov r8,[rbx+20]
+  lea rax,[rsp+50]
+  movaps [rsp+50],xmm0
+  mov rdx,rdi
+  movups xmm0,[rbx+20]
+  mov rcx,rbx
+  mov [rsp+28],rsi
+  movaps [rsp+60],xmm1
+  movups xmm1,[rbx+30]
+  mov [rsp+20],rax
+  movaps [rsp+70],xmm0
+  movaps [rbp-80],xmm1
+  call GameAssembly.dll+AE7B20
+  mov [rsp+40],esi
+
+fifth_item:
+  movss xmm0,[rdi+00000108]
+  addss xmm2, xmm0
+  comiss xmm0, [zero_val]
+  je sixth_item
+  movups xmm0,[rbx]
+  mov r9,[rdi+00000100]
+  xor esi,esi
+  movups xmm1,[rbx+10]
+  mov r8,[rbx+28]
+  lea rax,[rsp+50]
+  movaps [rsp+50],xmm0
+  mov rdx,rdi
+  movups xmm0,[rbx+20]
+  mov rcx,rbx
+  mov [rsp+28],rsi
+  movaps [rsp+60],xmm1
+  movups xmm1,[rbx+30]
+  mov [rsp+20],rax
+  movaps [rsp+70],xmm0
+  movaps [rbp-80],xmm1
+  call GameAssembly.dll+AE7C30
+
+sixth_item:
+  movss xmm0,[rdi+00000118]
+  addss xmm2, xmm0
+  comiss xmm0, [zero_val]
+  je item_cleanup // Jump to item drop cleanup path
+  movups xmm0,[rbx]
+  mov r9,[rdi+00000110]
+  xor esi,esi
+  movups xmm1,[rbx+10]
+  mov r8,[rbx+30]
+  lea rax,[rsp+50]
+  movaps [rsp+50],xmm0
+  mov rdx,rdi
+  movups xmm0,[rbx+20]
+  mov rcx,rbx
+  mov [rsp+28],rsi
+  movaps [rsp+60],xmm1
+  movups xmm1,[rbx+30]
+  mov [rsp+20],rax
+  movaps [rsp+70],xmm0
+  movaps [rbp-80],xmm1
+  call GameAssembly.dll+AE7C30
+  mov [rsp+48],esi
+
+item_cleanup:
+  // Jump to instruction path where no item has dropped
+  // This can only occur if the item drop rate for all items accumulate to 0%
+  comiss xmm2, [zero_val]
+  je GameAssembly.dll+AE97A4
+  // Jump back to the instruction path where at least one item is dropped
+  jmp GameAssembly.dll+AE97EA
+
+
+
+newmem:
+  // xmm6 contains the random number between 0 and 1 that is compared against the drop rate to check if the item should drop
+  // setting it to 0.01 to have any comparisons with drop rate >= 0.0 to suceed
+  movss xmm6, [one_percent_val]
+
+
+code:
+  jmp first_item
+
+aob_drop_all_items:
+  jmp newmem
+  nop 4
+return:
+registersymbol(aob_drop_all_items)
+
+[DISABLE]
+
+aob_drop_all_items:
+  db 0F 2F C6 0F 83 68 02 00 00
+
+unregistersymbol(aob_drop_all_items)
+
+// Cleanup allocated memory for floating point constants on disable
+dealloc(one_percent_val)
+dealloc(zero_val)
+
+dealloc(newmem)
+
+{
+// ORIGINAL CODE - INJECTION POINT: GameAssembly.dll+AE9530
+
+GameAssembly.dll+AE94F0: F3 0F 58 8F 18 01 00 00  - addss xmm1,[rdi+00000118]
+GameAssembly.dll+AE94F8: 44 0F B6 71 19           - movzx r14d,byte ptr [rcx+19]
+GameAssembly.dll+AE94FD: 0F 57 C0                 - xorps xmm0,xmm0
+GameAssembly.dll+AE9500: F3 0F 58 8F C8 00 00 00  - addss xmm1,[rdi+000000C8]
+GameAssembly.dll+AE9508: F3 0F 58 8F D8 00 00 00  - addss xmm1,[rdi+000000D8]
+GameAssembly.dll+AE9510: F3 0F 58 8F E8 00 00 00  - addss xmm1,[rdi+000000E8]
+GameAssembly.dll+AE9518: F3 0F 58 8F F8 00 00 00  - addss xmm1,[rdi+000000F8]
+GameAssembly.dll+AE9520: E8 CB 0C 65 03           - call GameAssembly.dll+413A1F0
+GameAssembly.dll+AE9525: 0F 28 F0                 - movaps xmm6,xmm0
+GameAssembly.dll+AE9528: F3 0F 10 87 C8 00 00 00  - movss xmm0,[rdi+000000C8]
+// ---------- INJECTING HERE ----------
+GameAssembly.dll+AE9530: 0F 2F C6                 - comiss xmm0,xmm6
+// ---------- DONE INJECTING  ----------
+GameAssembly.dll+AE9533: 0F 83 68 02 00 00        - jae GameAssembly.dll+AE97A1
+GameAssembly.dll+AE9539: F3 0F 5C F0              - subss xmm6,xmm0
+GameAssembly.dll+AE953D: 0F 2F F7                 - comiss xmm6,xmm7
+GameAssembly.dll+AE9540: 72 5F                    - jb GameAssembly.dll+AE95A1
+GameAssembly.dll+AE9542: F3 0F 10 8F D8 00 00 00  - movss xmm1,[rdi+000000D8]
+GameAssembly.dll+AE954A: 0F 2F CE                 - comiss xmm1,xmm6
+GameAssembly.dll+AE954D: 72 52                    - jb GameAssembly.dll+AE95A1
+GameAssembly.dll+AE954F: 0F 10 03                 - movups xmm0,[rbx]
+GameAssembly.dll+AE9552: 4C 8B 8F D0 00 00 00     - mov r9,[rdi+000000D0]
+GameAssembly.dll+AE9559: 33 F6                    - xor esi,esi
+}

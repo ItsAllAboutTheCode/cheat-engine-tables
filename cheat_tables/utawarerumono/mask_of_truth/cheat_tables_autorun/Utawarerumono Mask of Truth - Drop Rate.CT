@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="45">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>"Drop Rate #2"</Description>
+      <ShowAsHex>1</ShowAsHex>
+      <VariableType>Array of byte</VariableType>
+      <ByteLength>1</ByteLength>
+      <Address>262049A8</Address>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>1</ID>
+      <Description>"Drop Rate #3"</Description>
+      <ShowAsHex>1</ShowAsHex>
+      <VariableType>Array of byte</VariableType>
+      <ByteLength>1</ByteLength>
+      <Address>262049B8</Address>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>2</ID>
+      <Description>"Force Item Drop Rate 100%"</Description>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>[ENABLE]
+
+// Remove the the jump inst which jumps to
+// pass the item drop section
+// This forces each item to always drop
+
+"Utawarerumono Mask of Truth.exe"+EFFFB:
+nop
+nop
+mov ecx,[esi+04]
+
+
+
+
+[DISABLE]
+//code from here till the end of the code will be used to disable the cheat
+"Utawarerumono Mask of Truth.exe"+EFFFB:
+db 76 60 8B 4E 04
+//jna "Utawarerumono Mask of Truth.exe"+F005D
+//mov ecx,[esi+04]
+</AssemblerScript>
+    </CheatEntry>
+  </CheatEntries>
+  <CheatCodes>
+    <CodeEntry>
+      <Description>Force Drop Rate 100%</Description>
+      <AddressString>Utawarerumono Mask of Truth.exe+EFFFB</AddressString>
+      <Before>
+        <Byte>E8</Byte>
+        <Byte>10</Byte>
+        <Byte>39</Byte>
+        <Byte>46</Byte>
+        <Byte>08</Byte>
+      </Before>
+      <Actual>
+        <Byte>76</Byte>
+        <Byte>60</Byte>
+      </Actual>
+      <After>
+        <Byte>8B</Byte>
+        <Byte>4E</Byte>
+        <Byte>04</Byte>
+        <Byte>33</Byte>
+        <Byte>C0</Byte>
+      </After>
+    </CodeEntry>
+  </CheatCodes>
+  <UserdefinedSymbols/>
+  <LuaScript>PROCESS_NAME = 'Utawarerumono Mask of Truth.exe'
+SCRIPT_NAME = 'Force Item Drop Rate 100%'
+--------
+-------- Auto Attach
+--------
+local autoAttachTimer = nil ---- variable to hold timer object
+local autoAttachTimerInterval = 1000 ---- Timer intervals are in milliseconds
+local autoAttachTimerTicks = 0 ---- variable to count number of times the timer has run
+local autoAttachTimerTickMax = 10000 ---- Set to zero to disable ticks max
+local function autoAttachTimer_tick(timer) ---- Timer tick call back
+     ---- Destroy timer if max ticks is reached
+	if autoAttachTimerTickMax &amp;gt; 0 and autoAttachTimerTicks &amp;gt;= autoAttachTimerTickMax then
+		timer.destroy()
+	end
+    ---- Check if process is running
+	if getProcessIDFromProcessName(PROCESS_NAME) ~= nil then
+		timer.destroy() ---- Destroy timer
+		openProcess(PROCESS_NAME) ---- Open the process
+        -- Enable any auto active scripts on attach
+        getAddressList().getMemoryRecordByDescription(SCRIPT_NAME).Active = true
+	end
+	autoAttachTimerTicks = autoAttachTimerTicks + 1 ---- Increase ticks
+end
+autoAttachTimer = createTimer(getMainForm()) ---- Create timer with the main form as it's parent
+autoAttachTimer.Interval = autoAttachTimerInterval ---- Set timer interval
+autoAttachTimer.OnTimer = autoAttachTimer_tick ---- Set timer tick call back
+
+
+</LuaScript>
+</CheatTable>
